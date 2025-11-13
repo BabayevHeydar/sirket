@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="az">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kraska Sarı — Satış & İdarəetmə</title>
+  <meta name="description" content="Kraska Sarı — peşəkar boyalar və yapışdırıcılar. Ön tərəf ilə işləyən mağaza, sifariş qeydi və admin baxışı (localStorage ilə)" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .brand-gradient{ background: linear-gradient(90deg,#FFD54F 0%, #FFB300 100%); }
+    .card-hover:hover{ transform: translateY(-6px); box-shadow: 0 10px 25px rgba(0,0,0,0.12); }
+    .modal-bg{ background: rgba(0,0,0,0.55); }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+  <header class="brand-gradient text-gray-900">
+    <div class="max-w-7xl mx-auto flex items-center justify-between p-5">
+      <div class="flex items-center gap-4">
+        <a id="logoLink" href="#" title="Bizimlə əlaqə" class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 3v18M3 12h18" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-2xl font-extrabold">Kraska Sarı</h1>
+            <p class="text-sm">Peşəkar boyalar və yapışdırıcılar</p>
+          </div>
+        </a>
+      </div>
+
+      <nav class="flex items-center gap-4">
+        <a href="#catalog" class="px-3 py-2 rounded hover:bg-white/30">Kataloq</a>
+        <a href="#about" class="px-3 py-2 rounded hover:bg-white/30">Haqqımızda</a>
+        <a href="#checkout" class="px-3 py-2 rounded hover:bg-white/30">Ödəniş</a>
+        <a id="instagramLink" href="https://instagram.com/" target="_blank" class="px-3 py-2 rounded hover:bg-white/30">Instagram</a>
+        <a id="whatsappLink" href="#" target="_blank" class="px-3 py-2 rounded bg-white/90 text-gray-900 shadow">WhatsApp</a>
+        <button id="cartBtn" class="bg-white/90 text-gray-900 px-3 py-2 rounded shadow">Səbət (<span id="cartCount">0</span>)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto mt-8 px-4">
+    <section class="bg-white rounded-lg shadow p-6 mb-6 flex flex-col md:flex-row gap-6 items-center">
+      <div class="flex-1">
+        <h2 class="text-3xl font-bold">Kraska Sarı — Onlayn Mağaza</h2>
+        <p class="mt-2 text-gray-600">150+ məhsul, ölkə üzrə komissiya nizamları, müştəri məlumatları və admin paneli (localStorage vasitəsilə işləyir). Məhsul satışlarına baxmaq üçün hər məhsulun "Satışlara bax" düyməsinə kliklə.</p>
+      </div>
+      <div class="w-72">
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='200'><rect width='100%25' height='100%25' fill='%23FFF3E0'/><text x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' font-size='18' fill='%23FFB300'>Kraska Sarı - Pro</text></svg>" alt="hero" class="rounded shadow" />
+      </div>
+    </section>
+
+    <section class="mb-6 grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div class="md:col-span-1 bg-white rounded shadow p-4">
+        <h3 class="font-semibold mb-3">Kateqoriyalar</h3>
+        <ul id="categoryList" class="space-y-2 text-sm text-gray-700"></ul>
+
+        <h3 class="font-semibold mt-4">Ölkə seç</h3>
+        <select id="countrySelect" class="mt-2 p-2 border rounded w-full">
+          <option value="az">Azərbaycan</option>
+          <option value="tr">Türkiyə</option>
+          <option value="ru">Rusiya</option>
+          <option value="us">Beynəlxalq</option>
+        </select>
+        <div class="text-xs text-gray-500 mt-2">Ölkəyə görə komissiya avtomatik dəyişə bilər.</div>
+
+        <h3 class="font-semibold mt-4">Qiymət aralığı</h3>
+        <div class="flex gap-2 mt-2 text-sm">
+          <input id="minPrice" type="number" placeholder="Min" class="w-1/2 p-2 border rounded" />
+          <input id="maxPrice" type="number" placeholder="Max" class="w-1/2 p-2 border rounded" />
+        </div>
+        <button id="applyFilters" class="mt-3 px-3 py-2 bg-yellow-600 text-white rounded">Tətbiq et</button>
+
+        <h3 class="font-semibold mt-4">Axtar</h3>
+        <input id="searchInput" type="search" placeholder="Məhsul adı..." class="mt-2 p-2 w-full border rounded" />
+
+        <div class="mt-4">
+          <label class="text-sm">Instagram user (isteğe bağlı)</label>
+          <input id="instHandle" type="text" placeholder="@handle" class="mt-1 p-2 w-full border rounded text-sm" />
+          <button id="saveSocials" class="mt-2 px-3 py-2 bg-gray-100 rounded text-sm">Yadda saxla</button>
+        </div>
+      </div>
+
+      <div class="md:col-span-3 bg-white rounded shadow p-4">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-semibold">Məhsullar (<span id="productCount">0</span>)</h3>
+          <div class="flex items-center gap-3">
+            <label class="text-sm text-gray-600">Sırala:</label>
+            <select id="sortBy" class="p-2 border rounded text-sm">
+              <option value="popular">Ən populyar</option>
+              <option value="price_asc">Qiymət: A-Z</option>
+              <option value="price_desc">Qiymət: Z-A</option>
+              <option value="sold_desc">Satış: çox &gt; az</option>
+            </select>
+            <button id="adminOpen" class="px-3 py-1 bg-gray-100 rounded text-sm">Admin</button>
+          </div>
+        </div>
+
+        <div id="productGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <section id="checkout" class="mb-10 bg-white rounded shadow p-6">
+      <h3 class="text-xl font-bold mb-3">Ödəniş və Sifariş Formu</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 border rounded">
+          <h4 class="font-semibold">Müştəri məlumatları</h4>
+          <div class="mt-3 space-y-2 text-sm">
+            <input id="firstName" placeholder="Ad" class="w-full p-2 border rounded" />
+            <input id="lastName" placeholder="Soyad" class="w-full p-2 border rounded" />
+            <input id="phone" placeholder="Telefon (məs: 0509961651)" class="w-full p-2 border rounded" />
+            <input id="email" type="email" placeholder="E-poçt" class="w-full p-2 border rounded" />
+            <input id="address" placeholder="Ünvan" class="w-full p-2 border rounded" />
+            <div class="text-xs text-gray-500">Qeyd: Real ödəniş üçün Stripe/PayPal inteqrasiyası tələb olunur. Aşağıdakı kart bölməsi yalnız demo məqsədlidir — həqiqi kart məlumatlarını serversiz saxlamayın.</div>
+          </div>
+        </div>
+
+        <div class="p-4 border rounded">
+          <h4 class="font-semibold">Kart məlumatları (demo)</h4>
+          <div class="mt-3 space-y-2 text-sm">
+            <input id="cardNumber" placeholder="Kart nömrəsi - demo" class="w-full p-2 border rounded" maxlength="19" />
+            <div class="flex gap-2">
+              <input id="cardExp" placeholder="MM/AA" class="w-1/2 p-2 border rounded" />
+              <input id="cardCVC" placeholder="CVC" class="w-1/2 p-2 border rounded" maxlength="4" />
+            </div>
+            <label class="inline-flex items-center"><input type="checkbox" id="payLater" class="mr-2"/> Sonradan ödə (Pay Later)</label>
+            <div class="mt-3 flex gap-2">
+              <button id="placeOrder" class="px-4 py-2 bg-yellow-600 text-white rounded">Sifarişi tamamla</button>
+              <button id="clearCartBtn" class="px-4 py-2 border rounded">Səbəti təmizlə</button>
+            </div>
+            <div id="orderResult" class="mt-2 text-sm text-green-600"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="mb-10 bg-white rounded shadow p-6">
+      <h3 class="text-xl font-bold">Haqqımızda</h3>
+      <p class="mt-2 text-gray-700">Kraska Sarı — 2010-cu ildən etibarən peşəkar boya və yapışdırıcı məhsulları təqdim edir. Bu ön tərəf mağaza demo məqsədilə hazırlanmışdır. Həqiqi satış və ödəniş üçün server/hostinq və ödəniş inteqrasiyası əlavə etmək lazımdır.</p>
+    </section>
+  </main>
+
+  <div id="modalRoot"></div>
+
+  <footer class="mt-10 py-6 bg-white border-t">
+    <div class="max-w-7xl mx-auto px-4 flex justify-between items-center">
+      <div class="text-sm text-gray-600">© <span id="year"></span> Kraska Sarı. Bütün hüquqlar qorunur.</div>
+      <div class="text-sm text-gray-600">Əlaqə: info@kraskasari.az | Telefon: <a id="ownerPhone">0509961651</a></div>
+    </div>
+  </footer>
+
+  <script>
+    // CONFIG
+    const OWNER_PHONE = '0509961651'; // user supplied
+    const OWNER_PHONE_INT = '+994509961651'; // wa link
+
+    const TAX_RATE_BY_COUNTRY = { az: 18, tr: 18, ru: 20, us: 0 };
+    const COMMISSION_BY_COUNTRY = { az: 10, tr: 12, ru: 15, us: 8 };
+
+    document.getElementById('year').innerText = new Date().getFullYear();
+    document.getElementById('ownerPhone').innerText = OWNER_PHONE;
+
+    // Socials
+    const instagramLink = document.getElementById('instagramLink');
+    const whatsappLink = document.getElementById('whatsappLink');
+    document.getElementById('logoLink').onclick = (e)=>{ e.preventDefault(); window.open('https://wa.me/994509961651','_blank'); };
+    whatsappLink.href = `https://wa.me/994509961651`;
+
+    // Storage keys
+    const LS_PRODUCTS = 'ks_products_v1';
+    const LS_ORDERS = 'ks_orders_v1';
+    const LS_SOCIALS = 'ks_socials_v1';
+
+    // sample products (160)
+    const categories = ['Boyalar', 'Yapışdırıcılar', 'Aksesuarlar', 'Sənaye üçün', 'Akıllı Qatlar'];
+    let products = JSON.parse(localStorage.getItem(LS_PRODUCTS) || 'null');
+    if(!products){
+      products = [];
+      for(let i=1;i<=160;i++){
+        const cat = categories[i % categories.length];
+        const price = parseFloat((Math.round((5 + Math.random()*95)*100)/100).toFixed(2));
+        const sold = 0;
+        products.push({ id: 'P' + String(i).padStart(4,'0'), name: `${cat} — Model ${i}`, category: cat, price, sold, sales: [] });
+      }
+      localStorage.setItem(LS_PRODUCTS, JSON.stringify(products));
+    }
+
+    let orders = JSON.parse(localStorage.getItem(LS_ORDERS) || '[]');
+
+    // UI Elements
+    const productGrid = document.getElementById('productGrid');
+    const productCountEl = document.getElementById('productCount');
+    const cart = JSON.parse(localStorage.getItem('ks_cart_v1')||'{}');
+
+    function saveProducts(){ localStorage.setItem(LS_PRODUCTS, JSON.stringify(products)); }
+    function saveOrders(){ localStorage.setItem(LS_ORDERS, JSON.stringify(orders)); }
+
+    function renderProducts(list){
+      productGrid.innerHTML = '';
+      productCountEl.innerText = list.length;
+      list.forEach(p=>{
+        const card = document.createElement('div');
+        card.className = 'bg-white p-3 rounded card-hover transition transform';
+        card.innerHTML = `
+          <div class='h-32 flex items-center justify-center bg-gray-50 rounded mb-2'>
+            <div class='text-center'>
+              <div class='text-sm text-gray-500'>${p.category}</div>
+              <div class='font-semibold text-gray-800'>${p.name}</div>
+            </div>
+          </div>
+          <div class='flex items-center justify-between'>
+            <div>
+              <div class='text-sm text-gray-600'>${p.price.toFixed(2)} AZN</div>
+              <div class='text-xs text-gray-500'>Satış: ${p.sold}</div>
+            </div>
+            <div class='flex flex-col items-end gap-2'>
+              <button data-id='${p.id}' class='addBtn px-3 py-1 bg-yellow-600 text-white rounded text-sm'>Səbətə</button>
+              <a data-id='${p.id}' href='#' class='viewSales text-xs text-gray-600 underline'>Satışlara bax</a>
+            </div>
+          </div>
+        `;
+        productGrid.appendChild(card);
+      });
+      attachProductEvents();
+    }
+
+    function attachProductEvents(){
+      document.querySelectorAll('.addBtn').forEach(b=>b.onclick=(e)=>{ addToCart(e.currentTarget.dataset.id); });
+      document.querySelectorAll('.viewSales').forEach(a=>a.onclick=(e)=>{ e.preventDefault(); openSalesModal(e.currentTarget.dataset.id); });
+    }
+
+    // Filters
+    document.getElementById('applyFilters').onclick = applyFilters;
+    document.getElementById('searchInput').oninput = applyFilters;
+    document.getElementById('sortBy').onchange = applyFilters;
+    document.getElementById('countrySelect').onchange = ()=>{ applyFilters(); updateTotals(); };
+
+    function applyFilters(){
+      const min = parseFloat(document.getElementById('minPrice').value) || 0;
+      const max = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const sortBy = document.getElementById('sortBy').value;
+      let filtered = products.filter(p=>p.price>=min && p.price<=max && p.name.toLowerCase().includes(query));
+      if(sortBy==='price_asc') filtered.sort((a,b)=>a.price-b.price);
+      else if(sortBy==='price_desc') filtered.sort((a,b)=>b.price-a.price);
+      else if(sortBy==='sold_desc') filtered.sort((a,b)=>b.sold-b.sold);
+      renderProducts(filtered);
+    }
+
+    // CART
+    function addToCart(id){ cart[id] = (cart[id]||0)+1; localStorage.setItem('ks_cart_v1', JSON.stringify(cart)); updateCartUI(); }
+    function removeFromCart(id){ delete cart[id]; localStorage.setItem('ks_cart_v1', JSON.stringify(cart)); updateCartUI(); }
+    function clearCart(){ for(const k in cart) delete cart[k]; localStorage.setItem('ks_cart_v1', JSON.stringify(cart)); updateCartUI(); }
+
+    function updateCartUI(){
+      const cartCount = Object.values(cart).reduce((s,q)=>s+q,0);
+      document.getElementById('cartCount').innerText = cartCount;
+      // update cart summary shown in modal when needed
+    }
+
+    document.getElementById('clearCartBtn').onclick = ()=>{ clearCart(); document.getElementById('orderResult').innerText='Səbət təmizləndi.'; };
+
+    // Totals based on cart and country
+    function computeSubtotal(){
+      return Object.entries(cart).reduce((s,[id,qty])=>{
+        const p = products.find(x=>x.id===id); return s + (p ? p.price*qty : 0);
+      },0);
+    }
+
+    function updateTotals(){
+      const country = document.getElementById('countrySelect').value;
+      const taxRate = TAX_RATE_BY_COUNTRY[country] ?? 0;
+      const commission = COMMISSION_BY_COUNTRY[country] ?? 10;
+      const subtotal = computeSubtotal();
+      const commissionAmount = subtotal * commission/100;
+      const taxAmount = (subtotal - commissionAmount) * taxRate/100;
+      const totalDue = subtotal - commissionAmount + taxAmount;
+      // show totals in orderResult area when needed
+      return { subtotal, commissionAmount, taxAmount, totalDue };
+    }
+
+    // Place order (frontend-only)
+    document.getElementById('placeOrder').onclick = ()=>{
+      if(Object.keys(cart).length===0){ document.getElementById('orderResult').innerText='Səbət boşdur.'; return; }
+      const buyer = {
+        firstName: document.getElementById('firstName').value.trim(),
+        lastName: document.getElementById('lastName').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        address: document.getElementById('address').value.trim(),
+      };
+      if(!buyer.firstName || !buyer.phone){ document.getElementById('orderResult').innerText='Ad və telefon tələb olunur.'; return; }
+
+      // card demo
+      const card = document.getElementById('cardNumber').value.replace(/\s+/g,'');
+      const payLater = document.getElementById('payLater').checked;
+
+      const totals = updateTotals();
+      const orderItems = Object.entries(cart).map(([id,qty])=>{
+        const p = products.find(x=>x.id===id);
+        return { id: p.id, name: p.name, price: p.price, qty };
+      });
+
+      const order = {
+        id: 'O' + Date.now(), date: new Date().toISOString(), buyer, items: orderItems, totals, payLater
+      };
+
+      // save order
+      orders.push(order);
+      saveOrders();
+
+      // update product sold counts and sales list
+      orderItems.forEach(it=>{
+        const p = products.find(x=>x.id===it.id);
+        if(p){ p.sold += it.qty; p.sales.push({ date: order.date.slice(0,10), qty: it.qty, orderId: order.id, revenue: (it.price*it.qty).toFixed(2) }); }
+      });
+      saveProducts();
+
+      // clear cart
+      clearCart();
+      document.getElementById('orderResult').innerText = payLater ? `Sifariş qeydə alındı. Borc: ${order.totals.totalDue.toFixed(2)} AZN` : `Ödəniş demo: ${order.totals.totalDue.toFixed(2)} AZN — Sifariş tamamlandı.`;
+      renderProducts(products);
+    };
+
+    // Admin panel (simple password) — shows sales and export
+    document.getElementById('adminOpen').onclick = ()=>{
+      const pw = prompt('Admin parolunu daxil et:');
+      if(pw !== 'admin123'){ alert('Yanlış parol. Default: admin123'); return; }
+      openAdminModal();
+    };
+
+    function openAdminModal(){
+      const totalRevenue = products.reduce((s,p)=>s + p.sold * p.price, 0);
+      const html = `
+        <div class='fixed inset-0 flex items-start justify-center modal-bg z-40 p-4'>
+          <div class='bg-white p-4 rounded w-full md:w-3/4 shadow max-h-[90vh] overflow-auto'>
+            <div class='flex justify-between items-center'><h3 class='font-bold'>Admin — Satışların İdarə Edilməsi</h3><button id='closeAdmin' class='px-2 py-1 border rounded'>Bağla</button></div>
+            <div class='mt-3 text-sm'>Ümumi gəlir (təxmin): ${totalRevenue.toFixed(2)} AZN</div>
+            <div class='mt-3'>
+              <table class='w-full text-sm border'>
+                <thead class='bg-gray-100'><tr><th class='p-2 border'>ID</th><th class='p-2 border'>Ad</th><th class='p-2 border'>Kateqoriya</th><th class='p-2 border'>Qiymət</th><th class='p-2 border'>Satılan</th><th class='p-2 border'>Gəlir</th></tr></thead>
+                <tbody>${products.map(p=>`<tr><td class='p-2 border'>${p.id}</td><td class='p-2 border'>${p.name}</td><td class='p-2 border'>${p.category}</td><td class='p-2 border'>${p.price.toFixed(2)}</td><td class='p-2 border'>${p.sold}</td><td class='p-2 border'>${(p.sold*p.price).toFixed(2)}</td></tr>`).join('')}</tbody>
+              </table>
+            </div>
+            <div class='mt-3 flex gap-2'>
+              <button id='exportCSV' class='px-3 py-1 bg-gray-100 rounded'>CSV ixrac et</button>
+              <button id='clearData' class='px-3 py-1 border rounded text-red-600'>Bütün demo məlumatları sıfırla</button>
+            </div>
+          </div>
+        </div>
+      `;
+      showModal(html);
+      document.getElementById('closeAdmin').onclick = closeModal;
+      document.getElementById('exportCSV').onclick = ()=>{ exportProductsCSV(); };
+      document.getElementById('clearData').onclick = ()=>{ if(confirm('Bütün demo məhsul və sifariş məlumatları silinsin?')){ localStorage.removeItem(LS_PRODUCTS); localStorage.removeItem(LS_ORDERS); location.reload(); } };
+    }
+
+    function exportProductsCSV(){
+      const rows = [['id','name','category','price','sold','revenue']];
+      products.forEach(p=> rows.push([p.id,p.name,p.category,p.price,p.sold,(p.price*p.sold).toFixed(2)]));
+      const csv = rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv],{type:'text/csv'}); const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='products_sales.csv'; a.click(); URL.revokeObjectURL(url);
+    }
+
+    // Sales modal per product
+    function openSalesModal(id){
+      const p = products.find(x=>x.id===id); if(!p) return;
+      const revenue = (p.price * p.sold).toFixed(2);
+      const html = `
+        <div class='fixed inset-0 flex items-center justify-center modal-bg z-40'>
+          <div class='bg-white p-4 rounded w-11/12 md:w-1/2 shadow'>
+            <div class='flex justify-between items-center'><h3 class='font-bold'>${p.name} — Satışlar</h3><button id='closeSales' class='text-gray-500'>X</button></div>
+            <div class='mt-3 text-sm text-gray-700'>
+              <div>Kateqoriya: ${p.category}</div>
+              <div>Qiymət: ${p.price.toFixed(2)} AZN</div>
+              <div>Ümumi satılan: ${p.sold} ədəd</div>
+              <div class='font-semibold mt-2'>Tahmini gəlir: ${revenue} AZN</div>
+              <div class='mt-3'>
+                <h4 class='font-semibold'>Son satış qeydləri</h4>
+                <ul class='mt-2 text-xs'>${p.sales.map(s=>`<li>${s.date} — ${s.qty} əd. (sifariş: ${s.orderId})</li>`).join('') || '<li>Satış yoxdur</li>'}</ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      showModal(html); document.getElementById('closeSales').onclick = closeModal;
+    }
+
+    // Modal helpers
+    function showModal(html){ document.getElementById('modalRoot').innerHTML = html; document.body.style.overflow='hidden'; }
+    function closeModal(){ document.getElementById('modalRoot').innerHTML=''; document.body.style.overflow=''; }
+
+    // Save socials
+    document.getElementById('saveSocials').onclick = ()=>{
+      const h = document.getElementById('instHandle').value.trim();
+      if(h) instagramLink.href = `https://instagram.com/${h.replace(/^@/,'')}`;
+      alert('Sosial hesablar yadda saxlandı.');
+    };
+
+    // init
+    updateCartUI(); renderProducts(products);
+  </script>
+</body>
+</html>
